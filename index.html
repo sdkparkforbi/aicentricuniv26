@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI중심대학 TF — 차의과학대학교</title>
+<meta property="og:title" content="AI중심대학 신청 제안서 TF — 차의과학대학교">
+<meta property="og:description" content="2026 AI중심대학 신청 제안서 작성을 위한 Task Force 포털">
+<meta property="og:image" content="thumbnail.png">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #070b1e;
+  --accent-blue: #4fc3f7;
+  --accent-cyan: #00e5ff;
+  --accent-purple: #bb86fc;
+  --accent-gold: #ffd54f;
+  --accent-green: #69f0ae;
+  --accent-pink: #ff6eb4;
+  --text-primary: #e8eaf6;
+  --text-secondary: #9fa8da;
+  --text-muted: #5c6bc0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Noto Sans KR', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+/* Animated background */
+.bg-effects {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-effects .orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.12;
+  animation: float 12s ease-in-out infinite;
+}
+
+.bg-effects .orb:nth-child(1) {
+  width: 500px; height: 500px;
+  background: var(--accent-blue);
+  top: -10%; left: -10%;
+  animation-delay: 0s;
+}
+.bg-effects .orb:nth-child(2) {
+  width: 400px; height: 400px;
+  background: var(--accent-purple);
+  bottom: -10%; right: -10%;
+  animation-delay: -4s;
+}
+.bg-effects .orb:nth-child(3) {
+  width: 300px; height: 300px;
+  background: var(--accent-gold);
+  top: 40%; left: 50%;
+  animation-delay: -8s;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.05); }
+  66% { transform: translate(-20px, 30px) scale(0.95); }
+}
+
+/* Stars */
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+.stars span {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.8; }
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 40px 24px;
+  max-width: 700px;
+  width: 100%;
+}
+
+.logo-area {
+  margin-bottom: 32px;
+  animation: fadeIn 1s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.logo-area .emblem {
+  width: 72px; height: 72px;
+  margin: 0 auto 16px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  box-shadow: 0 0 40px rgba(79,195,247,0.3);
+  animation: glow 3s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 30px rgba(79,195,247,0.2); }
+  50% { box-shadow: 0 0 60px rgba(79,195,247,0.4); }
+}
+
+.logo-area h1 {
+  font-family: 'Black Han Sans', sans-serif;
+  font-size: clamp(24px, 5vw, 40px);
+  background: linear-gradient(135deg, #fff 0%, var(--accent-blue) 60%, var(--accent-purple) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.logo-area .sub {
+  font-size: 15px;
+  color: var(--text-secondary);
+  font-weight: 300;
+}
+
+.logo-area .sub strong {
+  color: var(--accent-gold);
+  font-weight: 700;
+}
+
+/* Navigation cards */
+.nav-grid {
+  display: grid;
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.nav-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 20px 24px;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: slideIn 0.6s ease-out both;
+}
+
+.nav-card:nth-child(1) { animation-delay: 0.3s; }
+.nav-card:nth-child(2) { animation-delay: 0.45s; }
+.nav-card:nth-child(3) { animation-delay: 0.6s; }
+.nav-card:nth-child(4) { animation-delay: 0.75s; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.nav-card:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(79,195,247,0.3);
+  transform: translateX(8px);
+  box-shadow: 0 0 30px rgba(79,195,247,0.15);
+}
+
+.nav-card .card-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.nav-card .card-text {
+  text-align: left;
+  flex: 1;
+}
+
+.nav-card .card-text h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.nav-card .card-text p {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.nav-card .arrow {
+  font-size: 18px;
+  color: var(--text-muted);
+  transition: transform 0.3s, color 0.3s;
+}
+
+.nav-card:hover .arrow {
+  transform: translateX(4px);
+  color: var(--accent-blue);
+}
+
+/* Individual card colors */
+.nav-card:nth-child(1) .card-icon { background: rgba(255,213,79,0.12); }
+.nav-card:nth-child(1):hover { border-color: rgba(255,213,79,0.3); box-shadow: 0 0 30px rgba(255,213,79,0.15); }
+.nav-card:nth-child(1):hover .arrow { color: var(--accent-gold); }
+
+.nav-card:nth-child(2) .card-icon { background: rgba(79,195,247,0.12); }
+
+.nav-card:nth-child(3) .card-icon { background: rgba(105,240,174,0.12); }
+.nav-card:nth-child(3):hover { border-color: rgba(105,240,174,0.3); box-shadow: 0 0 30px rgba(105,240,174,0.15); }
+.nav-card:nth-child(3):hover .arrow { color: var(--accent-green); }
+
+.nav-card:nth-child(4) .card-icon { background: rgba(187,134,252,0.12); }
+.nav-card:nth-child(4):hover { border-color: rgba(187,134,252,0.3); box-shadow: 0 0 30px rgba(187,134,252,0.15); }
+.nav-card:nth-child(4):hover .arrow { color: var(--accent-purple); }
+
+/* Footer */
+.gate-footer {
+  margin-top: 40px;
+  font-size: 12px;
+  color: var(--text-muted);
+  animation: fadeIn 1s ease-out 1s both;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-effects">
+  <div class="orb"></div>
+  <div class="orb"></div>
+  <div class="orb"></div>
+</div>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+
+  <div class="logo-area">
+    <div class="emblem">🧬</div>
+    <h1>AI중심대학 TF 포털</h1>
+    <p class="sub"><strong>차의과학대학교</strong> · 2026 AI중심대학 신청</p>
+  </div>
+
+  <nav class="nav-grid">
+
+    <a href="team.html" class="nav-card">
+      <div class="card-icon">👥</div>
+      <div class="card-text">
+        <h3>TF 조직도</h3>
+        <p>단장 · 집필진 · R&D 지원팀 구성 현황</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a href="#" class="nav-card" onclick="alert('준비 중입니다 🚧'); return false;">
+      <div class="card-icon">📋</div>
+      <div class="card-text">
+        <h3>제안서 진행 현황</h3>
+        <p>섹션별 작성 진행률 및 일정 관리</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a href="#" class="nav-card" onclick="alert('준비 중입니다 🚧'); return false;">
+      <div class="card-icon">🔗</div>
+      <div class="card-text">
+        <h3>증빙자료 라이브러리</h3>
+        <p>별첨 문서 · 링크 모음 · 근거자료</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a href="#" class="nav-card" onclick="alert('준비 중입니다 🚧'); return false;">
+      <div class="card-icon">📊</div>
+      <div class="card-text">
+        <h3>R&D 리서치 보드</h3>
+        <p>대학 사례 분석 · 트렌드 · 빅데이터 분석</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+  </nav>
+
+  <div class="gate-footer">
+    © 2026 차의과학대학교 AI중심대학 추진위원회
+  </div>
+
+</div>
+
+<script>
+// Generate twinkling stars
+const starsContainer = document.getElementById('stars');
+for (let i = 0; i < 60; i++) {
+  const star = document.createElement('span');
+  star.style.left = Math.random() * 100 + '%';
+  star.style.top = Math.random() * 100 + '%';
+  star.style.width = (Math.random() * 2 + 1) + 'px';
+  star.style.height = star.style.width;
+  star.style.animationDelay = (Math.random() * 3) + 's';
+  star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+  starsContainer.appendChild(star);
+}
+</script>
+
+</body>
+</html>
