@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TF 게시판 — AI중심대학 TF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #070b1e;
+  --bg-card: #0e1230;
+  --bg-input: #131840;
+  --accent-blue: #4fc3f7;
+  --accent-cyan: #00e5ff;
+  --accent-purple: #bb86fc;
+  --accent-gold: #ffd54f;
+  --accent-green: #69f0ae;
+  --accent-orange: #ffab40;
+  --accent-pink: #ff6eb4;
+  --text-primary: #e8eaf6;
+  --text-secondary: #9fa8da;
+  --text-muted: #5c6bc0;
+  --border: rgba(255,255,255,0.08);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg-deep); color: var(--text-primary);
+  font-family: 'Noto Sans KR', sans-serif;
+  min-height: 100vh; line-height: 1.6;
+}
+body::before {
+  content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 20% 20%, rgba(79,195,247,0.06) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 80%, rgba(187,134,252,0.04) 0%, transparent 50%);
+  z-index: 0;
+}
+
+/* Header */
+.top-bar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(7,11,30,0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex; align-items: center; gap: 16px;
+}
+.top-bar a.back {
+  color: var(--text-muted); text-decoration: none; font-size: 14px;
+  transition: color .2s;
+}
+.top-bar a.back:hover { color: var(--accent-blue); }
+.top-bar h1 {
+  font-family: 'Black Han Sans', sans-serif; font-size: 20px;
+  background: linear-gradient(135deg, #fff, var(--accent-blue));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.top-bar .write-btn {
+  margin-left: auto; background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+  color: var(--bg-deep); border: none; border-radius: 10px;
+  padding: 8px 18px; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: transform .2s, box-shadow .2s;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+.top-bar .write-btn:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(79,195,247,0.4); }
+
+/* Main */
+.container {
+  position: relative; z-index: 1;
+  max-width: 800px; margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+/* Post list */
+.post-list { display: flex; flex-direction: column; gap: 12px; }
+
+.post-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px 22px;
+  cursor: pointer; transition: all .3s;
+}
+.post-card:hover { border-color: rgba(79,195,247,0.25); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+.post-card.pinned { border-color: rgba(255,213,79,0.2); background: linear-gradient(135deg, rgba(255,213,79,0.04), var(--bg-card)); }
+.post-card.pinned:hover { border-color: rgba(255,213,79,0.4); }
+
+.post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.post-header .pin-badge {
+  background: rgba(255,213,79,0.15); color: var(--accent-gold);
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+}
+.post-header .category {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+}
+.cat-guide { background: rgba(79,195,247,0.12); color: var(--accent-blue); }
+.cat-notice { background: rgba(255,110,180,0.12); color: var(--accent-pink); }
+.cat-share { background: rgba(105,240,174,0.12); color: var(--accent-green); }
+.cat-discuss { background: rgba(187,134,252,0.12); color: var(--accent-purple); }
+.cat-etc { background: rgba(255,171,64,0.12); color: var(--accent-orange); }
+
+.post-title {
+  font-size: 16px; font-weight: 700; margin-bottom: 6px;
+  color: var(--text-primary);
+}
+.post-meta {
+  font-size: 12px; color: var(--text-muted);
+  display: flex; gap: 12px;
+}
+
+/* Post detail view */
+.post-detail {
+  display: none;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px 26px;
+  animation: fadeUp .3s ease-out;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.post-detail .detail-header { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.post-detail .detail-title { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+.post-detail .detail-meta { font-size: 13px; color: var(--text-muted); display: flex; gap: 16px; align-items: center; }
+.post-detail .detail-body { font-size: 15px; line-height: 1.8; color: var(--text-secondary); }
+.post-detail .detail-body h2 { font-size: 17px; font-weight: 700; color: var(--accent-blue); margin: 24px 0 10px; }
+.post-detail .detail-body h3 { font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 18px 0 8px; }
+.post-detail .detail-body p { margin-bottom: 10px; }
+.post-detail .detail-body ul { margin: 8px 0 12px 20px; }
+.post-detail .detail-body li { margin-bottom: 4px; }
+.post-detail .detail-body code {
+  background: rgba(79,195,247,0.08); color: var(--accent-cyan);
+  padding: 2px 6px; border-radius: 4px; font-size: 13px;
+}
+.post-detail .detail-body pre {
+  background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px 16px; margin: 12px 0;
+  overflow-x: auto; font-size: 13px; line-height: 1.5;
+  color: var(--accent-green);
+}
+.post-detail .detail-body strong { color: var(--text-primary); }
+.btn-back-list {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text-secondary); padding: 8px 16px; font-size: 13px;
+  cursor: pointer; margin-bottom: 20px; transition: all .2s;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+.btn-back-list:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+.btn-delete {
+  background: none; border: 1px solid rgba(255,82,82,0.3); border-radius: 8px;
+  color: #ff5252; padding: 6px 14px; font-size: 12px; cursor: pointer;
+  margin-left: auto; transition: all .2s; font-family: 'Noto Sans KR', sans-serif;
+}
+.btn-delete:hover { background: rgba(255,82,82,0.1); border-color: #ff5252; }
+
+/* Write form modal */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 28px; width: 100%; max-width: 600px;
+  max-height: 80vh; overflow-y: auto;
+  animation: fadeUp .3s ease-out;
+}
+.modal h2 {
+  font-family: 'Black Han Sans', sans-serif; font-size: 22px;
+  color: var(--accent-blue); margin-bottom: 20px;
+}
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; }
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 14px; color: var(--text-primary);
+  font-size: 14px; font-family: 'Noto Sans KR', sans-serif;
+  transition: border-color .2s;
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+  outline: none; border-color: var(--accent-blue);
+}
+.form-group textarea { min-height: 200px; resize: vertical; line-height: 1.6; }
+.form-group select option { background: var(--bg-input); }
+.form-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.modal-actions button {
+  border: none; border-radius: 10px; padding: 10px 24px;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif; transition: all .2s;
+}
+.btn-cancel { background: rgba(255,255,255,0.06); color: var(--text-secondary); }
+.btn-cancel:hover { background: rgba(255,255,255,0.1); }
+.btn-submit { background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan)); color: var(--bg-deep); }
+.btn-submit:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(79,195,247,0.4); }
+
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="index.html" class="back">← 포털</a>
+  <h1>📌 TF 게시판</h1>
+  <button class="write-btn" onclick="openModal()">✏️ 글쓰기</button>
+</div>
+
+<div class="container">
+  <div id="postList" class="post-list"></div>
+  <div id="postDetail" class="post-detail"></div>
+</div>
+
+<!-- Write Modal -->
+<div class="modal-overlay" id="writeModal">
+  <div class="modal">
+    <h2>✏️ 새 글 작성</h2>
+    <div class="form-group">
+      <label>작성자</label>
+      <input type="text" id="inputAuthor" placeholder="이름을 입력하세요">
+    </div>
+    <div class="form-group">
+      <label>분류</label>
+      <select id="inputCategory">
+        <option value="guide">📘 가이드</option>
+        <option value="notice">📢 공지</option>
+        <option value="share">📎 자료공유</option>
+        <option value="discuss">💬 논의</option>
+        <option value="etc">📝 기타</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>제목</label>
+      <input type="text" id="inputTitle" placeholder="제목을 입력하세요">
+    </div>
+    <div class="form-group">
+      <label>내용</label>
+      <textarea id="inputBody" placeholder="내용을 작성하세요. 마크다운 문법을 지원합니다.&#10;&#10;## 소제목&#10;**굵게** · *기울임*&#10;- 목록 항목&#10;`코드`"></textarea>
+      <div class="form-hint">마크다운 지원: ## 제목, **굵게**, - 목록, `코드`, ``` 코드블록 ```</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">취소</button>
+      <button class="btn-submit" onclick="submitPost()">등록</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data ──
+const PINNED_POST = {
+  id: 'pinned-001',
+  pinned: true,
+  category: 'guide',
+  title: 'AI중심대학 제안서 작성 가이드',
+  author: '박대근',
+  date: '2026-02-14',
+  body: `## 생성형 AI 협업 체계
+
+구글 독스를 중심 허브로 삼아 세 가지 생성형 AI를 역할별로 활용합니다.
+
+1. **Gemini**가 구글 드라이브에 접속하여 구글 독스에 초안이나 메모를 작성합니다.
+2. 교수님들이 해당 문서 링크를 **Claude**(문서 작성·코드 개발) 또는 **GPT**(기획 브레인스토밍)에게 공유합니다.
+3. Claude/GPT가 내용을 읽고 분석·보완·재구성하여 docx, 텍스트, HTML 등으로 산출물을 제공합니다.
+4. 교수님들이 산출물을 다시 구글 독스에 반영합니다.
+
+\`\`\`
+Gemini → 구글 독스(초안) → 교수님 → Claude / GPT → 산출물 → 교수님 → 구글 독스(반영)
+\`\`\`
+
+---
+
+## 문서 작성 워크플로우
+
+### 1단계: DOC 초안 생성 (Claude)
+
+Claude에게 DOC(docx) 형식으로 초안을 작성하도록 요청합니다. 텍스트와 표는 직접 작성하되, 그림이 들어갈 위치는 빈 공간으로 확보합니다. 그림 직접 삽입은 아직 불안정하므로 이 단계에서는 시도하지 않습니다(기능이 지속 개선 중이므로 수시 확인 필요).
+
+- 표: 형태·크기는 프롬프트로 지정 가능, 캡션은 표 **위**에 배치
+- 그림: 캡션은 그림 **아래**에 배치 (위치만 확보)
+
+### 2단계: HWP 변환 및 스타일 조정
+
+DOC를 한글(HWP)에서 불러와 제안서 서식에 맞게 스타일을 조정합니다. 텍스트와 표가 완비되고, 그림만 빠진 상태의 한글 문서가 됩니다.
+
+### 3단계: HTML 변환 및 그림 생성 (Claude)
+
+한글 문서를 PDF로 변환 후 Claude에게 전달하여 HTML로 변환하고, 비워둔 그림 위치에 필요한 시각 자료(다이어그램, 개념도, 차트 등)를 생성합니다.
+
+### 4단계: 최종 문서 완성
+
+생성된 그림 파일을 한글 문서에 삽입하면 최종 제안서가 완성됩니다.
+
+\`\`\`
+[1] Claude → DOC (텍스트 + 표 + 그림 위치)
+ ↓
+[2] HWP 변환 → 스타일 조정
+ ↓
+[3] PDF → Claude → HTML + 그림 생성
+ ↓
+[4] 그림 삽입 → 최종 완성
+\`\`\``
+};
+
+const STORAGE_KEY = 'cha_tf_board_posts';
+
+function loadPosts() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+function savePosts(posts) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+}
+
+// ── Markdown renderer (lightweight) ──
+function md(text) {
+  let html = text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    // Code blocks
+    .replace(/```([\s\S]*?)```/g, '<pre>$1</pre>')
+    // Inline code
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    // Headers
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    // Bold & italic
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    // Horizontal rule
+    .replace(/^---$/gm, '<hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:16px 0">')
+    // Numbered lists
+    .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
+    // Unordered lists
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    // Paragraphs
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>');
+  // Wrap loose <li> in <ul>
+  html = html.replace(/((?:<li>.*?<\/li><br>?)+)/g, '<ul>$1</ul>');
+  return '<p>' + html + '</p>';
+}
+
+// ── Category helpers ──
+const CAT_LABELS = { guide:'📘 가이드', notice:'📢 공지', share:'📎 자료공유', discuss:'💬 논의', etc:'📝 기타' };
+const CAT_CLASS = { guide:'cat-guide', notice:'cat-notice', share:'cat-share', discuss:'cat-discuss', etc:'cat-etc' };
+
+// ── Render ──
+function renderList() {
+  const userPosts = loadPosts();
+  const allPosts = [PINNED_POST, ...userPosts.sort((a,b) => b.date.localeCompare(a.date))];
+  const el = document.getElementById('postList');
+  const detail = document.getElementById('postDetail');
+  detail.style.display = 'none';
+  el.style.display = 'flex';
+
+  if (allPosts.length === 0) {
+    el.innerHTML = '<div class="empty-state">아직 등록된 글이 없습니다.</div>';
+    return;
+  }
+
+  el.innerHTML = allPosts.map(p => `
+    <div class="post-card ${p.pinned ? 'pinned' : ''}" onclick="viewPost('${p.id}')">
+      <div class="post-header">
+        ${p.pinned ? '<span class="pin-badge">📌 고정</span>' : ''}
+        <span class="category ${CAT_CLASS[p.category]}">${CAT_LABELS[p.category]}</span>
+      </div>
+      <div class="post-title">${p.title}</div>
+      <div class="post-meta">
+        <span>${p.author}</span>
+        <span>${p.date}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function viewPost(id) {
+  const allPosts = [PINNED_POST, ...loadPosts()];
+  const post = allPosts.find(p => p.id === id);
+  if (!post) return;
+
+  document.getElementById('postList').style.display = 'none';
+  const el = document.getElementById('postDetail');
+  el.style.display = 'block';
+  el.innerHTML = `
+    <button class="btn-back-list" onclick="renderList()">← 목록으로</button>
+    <div class="detail-header">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        ${post.pinned ? '<span class="pin-badge" style="font-size:12px;">📌 고정</span>' : ''}
+        <span class="category ${CAT_CLASS[post.category]}" style="font-size:12px;">${CAT_LABELS[post.category]}</span>
+      </div>
+      <div class="detail-title">${post.title}</div>
+      <div class="detail-meta">
+        <span>${post.author}</span>
+        <span>${post.date}</span>
+        ${!post.pinned ? `<button class="btn-delete" onclick="deletePost('${post.id}')">삭제</button>` : ''}
+      </div>
+    </div>
+    <div class="detail-body">${md(post.body)}</div>
+  `;
+}
+
+function deletePost(id) {
+  if (!confirm('이 글을 삭제하시겠습니까?')) return;
+  const posts = loadPosts().filter(p => p.id !== id);
+  savePosts(posts);
+  renderList();
+}
+
+// ── Modal ──
+function openModal() {
+  document.getElementById('writeModal').classList.add('active');
+  // Restore last author name
+  const last = localStorage.getItem('cha_tf_last_author');
+  if (last) document.getElementById('inputAuthor').value = last;
+}
+function closeModal() {
+  document.getElementById('writeModal').classList.remove('active');
+}
+
+function submitPost() {
+  const author = document.getElementById('inputAuthor').value.trim();
+  const category = document.getElementById('inputCategory').value;
+  const title = document.getElementById('inputTitle').value.trim();
+  const body = document.getElementById('inputBody').value.trim();
+
+  if (!author || !title || !body) {
+    alert('작성자, 제목, 내용을 모두 입력해주세요.');
+    return;
+  }
+
+  const posts = loadPosts();
+  const now = new Date();
+  const dateStr = now.toISOString().split('T')[0];
+  posts.push({
+    id: 'post-' + Date.now(),
+    pinned: false,
+    category,
+    title,
+    author,
+    date: dateStr,
+    body
+  });
+  savePosts(posts);
+  localStorage.setItem('cha_tf_last_author', author);
+
+  // Clear form
+  document.getElementById('inputTitle').value = '';
+  document.getElementById('inputBody').value = '';
+  closeModal();
+  renderList();
+}
+
+// ── Init ──
+renderList();
+</script>
+
+</body>
+</html>
